@@ -38,4 +38,10 @@ resource "aws_lambda_function" "monitor" {
   filename = data.archive_file.function.output_path
   source_code_hash = data.archive_file.function.output_base64sha256
   layers = [aws_lambda_layer_version.requests.arn]
+
+  environment {
+  variables = {
+    SITES = jsonencode(var.sites)
+  }
+}
 }
