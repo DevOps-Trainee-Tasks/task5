@@ -25,9 +25,4 @@ jobs:
           python3 -m pip install requests==2.34.2 --platform manylinux2014_x86_64 --python-version 3.12 --implementation cp --only-binary=:all: --no-compile -t modules/monitor/layer/python
           find modules/monitor/layer/python -exec touch -t 202001010000 {} +
           terraform init -input=false
-          terraform plan -input=false -out=plan.tfplan
-          tar -czf /tmp/terraform-plan.tar.gz --exclude=.git --exclude=.terraform --exclude=terraform.tfvars .
-      - uses: actions/upload-artifact@v4
-        with:
-          name: terraform-plan
-          path: /tmp/terraform-plan.tar.gz
+          terraform plan -input=false
