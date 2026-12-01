@@ -1,0 +1,34 @@
+name: Terraform Apply
+
+on:
+  workflow_run:
+    workflows: [Terraform Plan]
+    types: [completed]
+
+permissions:
+  actions: read
+  id-token: write
+
+jobs:
+  apply:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: terraform-apply
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: terraform-plan
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: /tmp
+      - run: tar -xzf /tmp/terraform-plan.tar.gz -C "$GITHUB_WORKSPACE"
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.16.6
+      - uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - run: |
+          terraform init -input=false
+          terraform apply -input=false -auto-approve plan.tfplan
