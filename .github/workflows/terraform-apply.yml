@@ -22,9 +22,7 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: us-east-1
       - run: |
-          rm -rf modules/monitor/layer/python
-          python3 -m pip install requests==2.34.2 --platform manylinux2014_x86_64 --python-version 3.12 --implementation cp --only-binary=:all: --no-compile -t modules/monitor/layer/python
-          find modules/monitor/layer/python -exec touch -t 202001010000 {} +
+          python3 -m pip install -r requirements.txt --platform manylinux2014_x86_64 --python-version 3.12 --implementation cp --only-binary=:all: --no-compile -t modules/monitor/layer/python
           terraform init -input=false
           terraform plan -input=false -out=plan.tfplan
           terraform apply -input=false -auto-approve plan.tfplan
